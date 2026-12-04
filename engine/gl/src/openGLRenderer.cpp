@@ -102,7 +102,7 @@ namespace triple::gl {
 		// the Texture-pool
 		m_resources->pool<GLRenderTargetRes>(ResourceType::RenderTarget)
 		    .forEachAlive([](GLRenderTargetRes &res) {
-			    if (!res.isBackBuffer)
+			    if (res.fbo != 0)
 				    glDeleteFramebuffers(1, &res.fbo);
 		    });
 
