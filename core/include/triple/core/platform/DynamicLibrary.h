@@ -11,13 +11,15 @@ using LibHandle = HMODULE;
 using LibHandle = void *;
 #endif
 
-namespace triple::core {
-	class DynamicLibrary {
-	  public:
-		static LibHandle Load(const std::string &path);
-		static void Unload(LibHandle handle);
-		static void *GetSymbol(LibHandle handle, const std::string &name);
-	};
+namespace triple::core
+{
+    class DynamicLibrary
+    {
+    public:
+        static LibHandle Load(const std::string &path);
+        static void Unload(LibHandle handle);
+        static void *GetSymbol(LibHandle handle, const std::string &name);
+    };
 } // namespace triple::core
 
 #endif // DYNAMIC_LIBRARY_H

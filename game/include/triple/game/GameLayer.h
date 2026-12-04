@@ -9,41 +9,57 @@
 #include "triple/game/render/GpuResourceRegistry.h"
 #include "triple/game/CameraSettings.h"
 
-namespace triple::game {
-	class GameLayer : public core::Layer {
-	public:
-		void onAttach(const core::EngineContext &ctx) override;
-		void onDetach() override;
-		void onUpdate(float dt) override;
-		void onRender(float t) override;
-		void onEvent(core::Event &e) override;
+namespace triple::game
+{
+    class GameLayer : public core::Layer
+    {
+    public:
+        void onAttach(const core::EngineContext &ctx) override;
+        void onDetach() override;
+        void onUpdate(float dt) override;
+        void onRender(float t) override;
+        void onEvent(core::Event &e) override;
 
-		[[nodiscard]] Scene *getActiveScene() const { return m_scene.get(); }
-		[[nodiscard]] entt::entity getActiveCamera() const { return m_cameraEntity; }
-		[[nodiscard]] AssetManager *getAssetManager() const { return m_assetManager.get(); }
+        [[nodiscard]] Scene *getActiveScene() const
+        {
+            return m_scene.get();
+        }
 
-		void setActiveCamera(entt::entity camera) { m_cameraEntity = camera; }
+        [[nodiscard]] entt::entity getActiveCamera() const
+        {
+            return m_cameraEntity;
+        }
 
-	public:
-		CameraSettings cameraSettings;
+        [[nodiscard]] AssetManager *getAssetManager() const
+        {
+            return m_assetManager.get();
+        }
 
-	private:
-		void cameraUpdate(float dt);
-		void cameraInit();
-		void load();
-		void registerDefaultAssets();
-		void configureRenderPipeline();
+        void setActiveCamera(entt::entity camera)
+        {
+            m_cameraEntity = camera;
+        }
 
-	private:
-		std::unique_ptr<AssetManager> m_assetManager;
-		std::unique_ptr<GpuResourceRegistry> m_gpuRegistry;
+    public:
+        CameraSettings cameraSettings;
 
-		gfx::ViewHandle m_mainView;
+    private:
+        void cameraUpdate(float dt);
+        void cameraInit();
+        void load();
+        void registerDefaultAssets();
+        void configureRenderPipeline();
 
-		core::EngineContext m_context;
+    private:
+        std::unique_ptr<AssetManager> m_assetManager;
+        std::unique_ptr<GpuResourceRegistry> m_gpuRegistry;
 
-	private:
-		std::unique_ptr<Scene> m_scene;
-		entt::entity m_cameraEntity;
-	};
+        gfx::ViewHandle m_mainView;
+
+        core::EngineContext m_context;
+
+    private:
+        std::unique_ptr<Scene> m_scene;
+        entt::entity m_cameraEntity;
+    };
 } // namespace triple::game

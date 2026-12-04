@@ -4,20 +4,31 @@
 #include <triple/core/input/KeyCode.h>
 #include <triple/core/input/MouseButton.h>
 
-namespace triple::core {
-	enum class InputTriggerType { Key, MouseButton };
+namespace triple::core
+{
+    enum class InputTriggerType
+    {
+        Key,
+        MouseButton
+    };
 
-	enum class TriggerState { Pressed, Held, Released };
+    enum class TriggerState
+    {
+        Pressed,
+        Held,
+        Released
+    };
 
-	struct InputTrigger {
-		InputTriggerType type;
-		TriggerState state;
+    struct InputTrigger
+    {
+        InputTriggerType type;
+        TriggerState state;
 
-		union {
-			core::KeyCode key;
-			core::MouseButton mouse;
-		};
-	};
+        union {
+            core::KeyCode key;
+            core::MouseButton mouse;
+        };
+    };
 } // namespace triple::core
 
 #endif // INPUT_ACTION_H

@@ -3,10 +3,12 @@
 
 #include <entt/entity/entity.hpp>
 
-namespace triple::game {
-	struct ParentComponent {
-		entt::entity parent = entt::null;
-	};
+namespace triple::game
+{
+    struct ParentComponent
+    {
+        entt::entity parent = entt::null;
+    };
 } // namespace triple::game
 
 #endif // PARENT_COMPONENT_H

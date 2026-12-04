@@ -21,163 +21,153 @@
 #include "triple/game/asset/ShaderLoader.h"
 #include "triple/game/asset/MaterialLoader.h"
 
-namespace triple::game {
-	void GameLayer::onAttach(const core::EngineContext &ctx) {
-		m_context = ctx;
-		load();
-	}
-	void GameLayer::onDetach() {}
+namespace triple::game
+{
+    void GameLayer::onAttach(const core::EngineContext &ctx)
+    {
+        m_context = ctx;
+        load();
+    }
 
-	void GameLayer::onUpdate(float dt) {
-		m_scene->onUpdate(dt);
-		cameraUpdate(dt);
-	}
+    void GameLayer::onDetach()
+    {
+    }
 
-	void GameLayer::onRender(float t) {
-		entt::registry &registry = getActiveScene()->registry();
+    void GameLayer::onUpdate(float dt)
+    {
+        m_scene->onUpdate(dt);
+        cameraUpdate(dt);
+    }
 
-		auto &transform = registry.get<TransformComponent>(m_cameraEntity);
-		auto &cameraComp = registry.get<CameraComponent>(m_cameraEntity);
+    void GameLayer::onRender(float t)
+    {
+        entt::registry &registry = getActiveScene()->registry();
 
-		gfx::CameraData camera{
-		    cameraComp.viewMatrix, cameraComp.projectionMatrix, transform.position
-		};
+        auto &transform = registry.get<TransformComponent>(m_cameraEntity);
+        auto &cameraComp = registry.get<CameraComponent>(m_cameraEntity);
 
-		gfx::ViewDesc viewDesc;
-		viewDesc.camera = camera;
-		viewDesc.target = m_context.renderer->getBackBufferTarget();
-		viewDesc.viewport = {
-		    0,
-		    0,
-		    static_cast<uint32_t>(m_context.window->getWidth()),
-		    static_cast<uint32_t>(m_context.window->getHeight())
-		};
-		viewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
-		viewDesc.clearDepth = true;
-		m_context.renderer->updateView(m_mainView, viewDesc);
+        gfx::CameraData camera{cameraComp.viewMatrix, cameraComp.projectionMatrix, transform.position};
 
-		RenderSystem::submitScene(registry, m_mainView, *m_context.frameArena, transform.position);
-	}
+        gfx::ViewDesc viewDesc;
+        viewDesc.camera = camera;
+        viewDesc.target = m_context.renderer->getBackBufferTarget();
+        viewDesc.viewport = {0, 0, static_cast<uint32_t>(m_context.window->getWidth()),
+                             static_cast<uint32_t>(m_context.window->getHeight())};
+        viewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
+        viewDesc.clearDepth = true;
+        m_context.renderer->updateView(m_mainView, viewDesc);
 
-	void GameLayer::onEvent(core::Event &e) {}
+        RenderSystem::submitScene(registry, m_mainView, *m_context.frameArena, transform.position);
+    }
 
-	void GameLayer::cameraUpdate(float dt) {}
+    void GameLayer::onEvent(core::Event &e)
+    {
+    }
 
-	void GameLayer::cameraInit() {
-		entt::registry &registry = getActiveScene()->registry();
+    void GameLayer::cameraUpdate(float dt)
+    {
+    }
 
-		m_cameraEntity = registry.create();
+    void GameLayer::cameraInit()
+    {
+        entt::registry &registry = getActiveScene()->registry();
 
-		auto &transform = registry.emplace<TransformComponent>(m_cameraEntity);
+        m_cameraEntity = registry.create();
 
-		auto &camera = registry.emplace<CameraComponent>(m_cameraEntity);
-		camera.aspectRatio = 16.0f / 9.0f;
-		camera.fov = 70.0f;
-		camera.farPlane = 1000.0f;
-		camera.nearPlane = 0.01f;
+        auto &transform = registry.emplace<TransformComponent>(m_cameraEntity);
 
-		setActiveCamera(m_cameraEntity);
-	}
+        auto &camera = registry.emplace<CameraComponent>(m_cameraEntity);
+        camera.aspectRatio = 16.0f / 9.0f;
+        camera.fov = 70.0f;
+        camera.farPlane = 1000.0f;
+        camera.nearPlane = 0.01f;
 
-	void GameLayer::load() {
-		m_assetManager = std::make_unique<AssetManager>(m_context.bus);
-		m_scene = std::make_unique<Scene>(m_assetManager.get());
-		m_gpuRegistry = std::make_unique<GpuResourceRegistry>(
-		    m_context.renderer, m_context.bus, m_assetManager.get()
-		);
+        setActiveCamera(m_cameraEntity);
+    }
 
-		m_assetManager->registerLoader<Model>(std::make_unique<ModelLoader>(m_assetManager.get()));
-		m_assetManager->registerLoader<Texture>(std::make_unique<TextureLoader>());
-		m_assetManager->registerLoader<Shader>(std::make_unique<ShaderLoader>());
-		m_assetManager->registerLoader<Material>(
-		    std::make_unique<MaterialLoader>(m_assetManager.get())
-		);
+    void GameLayer::load()
+    {
+        m_assetManager = std::make_unique<AssetManager>(m_context.bus);
+        m_scene = std::make_unique<Scene>(m_assetManager.get());
+        m_gpuRegistry = std::make_unique<GpuResourceRegistry>(m_context.renderer, m_context.bus, m_assetManager.get());
 
-		registerDefaultAssets();
+        m_assetManager->registerLoader<Model>(std::make_unique<ModelLoader>(m_assetManager.get()));
+        m_assetManager->registerLoader<Texture>(std::make_unique<TextureLoader>());
+        m_assetManager->registerLoader<Shader>(std::make_unique<ShaderLoader>());
+        m_assetManager->registerLoader<Material>(std::make_unique<MaterialLoader>(m_assetManager.get()));
 
-		RenderSystem::setRegistry(m_gpuRegistry.get());
-		RenderSystem::setRenderer(m_context.renderer);
-		RenderSystem::setAssetManager(m_assetManager.get());
+        registerDefaultAssets();
 
-		configureRenderPipeline();
+        RenderSystem::setRegistry(m_gpuRegistry.get());
+        RenderSystem::setRenderer(m_context.renderer);
+        RenderSystem::setAssetManager(m_assetManager.get());
 
-		cameraInit();
-	}
+        configureRenderPipeline();
 
-	TypedAssetID<Texture> genSolidTexture(
-	    AssetManager &assetManager,
-	    const std::string &name,
-	    uint8_t r,
-	    uint8_t g,
-	    uint8_t b,
-	    uint8_t a
-	) {
-		Texture tex;
-		tex.width = 1;
-		tex.height = 1;
-		tex.channels = 4;
-		tex.pixels = {r, g, b, a};
+        cameraInit();
+    }
 
-		return assetManager.create<Texture>(name, std::move(tex));
-	}
+    TypedAssetID<Texture> genSolidTexture(AssetManager &assetManager, const std::string &name, uint8_t r, uint8_t g,
+                                          uint8_t b, uint8_t a)
+    {
+        Texture tex;
+        tex.width = 1;
+        tex.height = 1;
+        tex.channels = 4;
+        tex.pixels = {r, g, b, a};
 
-	void GameLayer::registerDefaultAssets() {
-		TypedAssetID<Texture> ad = genSolidTexture(
-		    *m_assetManager, std::string(kDefaultAlbedoTextureName), 255, 255, 255, 255
-		);
-		TypedAssetID<Texture> mtd = genSolidTexture(
-		    *m_assetManager, std::string(kDefaultMetallicTextureName), 0, 0, 0, 255
-		);
-		TypedAssetID<Texture> nd = genSolidTexture(
-		    *m_assetManager, std::string(kDefaultNormalTextureName), 128, 128, 255, 255
-		);
-		TypedAssetID<Texture> rd = genSolidTexture(
-		    *m_assetManager, std::string(kDefaultRoughnessTextureName), 255, 255, 255, 255
-		);
+        return assetManager.create<Texture>(name, std::move(tex));
+    }
 
-		std::optional<TypedAssetID<Shader>> sd = m_assetManager->load<Shader>(
-		    std::string(kDefaultShaderName), ShaderLoadParams{"assets\\shaders\\default"}
-		);
+    void GameLayer::registerDefaultAssets()
+    {
+        TypedAssetID<Texture> ad =
+            genSolidTexture(*m_assetManager, std::string(kDefaultAlbedoTextureName), 255, 255, 255, 255);
+        TypedAssetID<Texture> mtd =
+            genSolidTexture(*m_assetManager, std::string(kDefaultMetallicTextureName), 0, 0, 0, 255);
+        TypedAssetID<Texture> nd =
+            genSolidTexture(*m_assetManager, std::string(kDefaultNormalTextureName), 128, 128, 255, 255);
+        TypedAssetID<Texture> rd =
+            genSolidTexture(*m_assetManager, std::string(kDefaultRoughnessTextureName), 255, 255, 255, 255);
 
-		if (!ad.isValid() || !mtd.isValid() || !nd.isValid() || !rd.isValid() || !sd) {
-			triple::log::Logger::moduleCritical(
-			    "GameLayer",
-			    "The default resources were not loaded properly, and the program "
-			    "cannot continue working normally."
-			);
-			return; // TODO: currently just logs, should actually stop startup later
-		}
+        std::optional<TypedAssetID<Shader>> sd =
+            m_assetManager->load<Shader>(std::string(kDefaultShaderName), ShaderLoadParams{"assets\\shaders\\default"});
 
-		Material material;
-		material.blendMode = MaterialBlendMode::Opaque;
-		material.shader = *sd;
-		material.params[kMetallicParam.data()] = {{0.1f}};
-		material.params[kRoughnessParam.data()] = {{1.0f}};
-		material.params[kAlbedoColorParam.data()] = {{1.0f, 1.0f, 1.0f, 1.0f}};
+        if (!ad.isValid() || !mtd.isValid() || !nd.isValid() || !rd.isValid() || !sd)
+        {
+            triple::log::Logger::moduleCritical("GameLayer",
+                                                "The default resources were not loaded properly, and the program "
+                                                "cannot continue working normally.");
+            return; // TODO: currently just logs, should actually stop startup later
+        }
 
-		material.textures[kAlbedoMapSlot.data()] = ad;
-		material.textures[kMetallicMapSlot.data()] = mtd;
-		material.textures[kNormalMapSlot.data()] = nd;
-		material.textures[kRoughnessMapSlot.data()] = rd;
+        Material material;
+        material.blendMode = MaterialBlendMode::Opaque;
+        material.shader = *sd;
+        material.params[kMetallicParam.data()] = {{0.1f}};
+        material.params[kRoughnessParam.data()] = {{1.0f}};
+        material.params[kAlbedoColorParam.data()] = {{1.0f, 1.0f, 1.0f, 1.0f}};
 
-		m_assetManager->create<Material>(std::string(kDefaultMaterialName), material);
-	}
+        material.textures[kAlbedoMapSlot.data()] = ad;
+        material.textures[kMetallicMapSlot.data()] = mtd;
+        material.textures[kNormalMapSlot.data()] = nd;
+        material.textures[kRoughnessMapSlot.data()] = rd;
 
-	void GameLayer::configureRenderPipeline() {
-		gfx::ViewDesc viewDesc{};
-		viewDesc.camera = {};
-		viewDesc.target = m_context.renderer->getBackBufferTarget();
-		viewDesc.viewport = {
-		    0,
-		    0,
-		    static_cast<uint32_t>(m_context.window->getWidth()),
-		    static_cast<uint32_t>(m_context.window->getHeight())
-		};
-		viewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
-		viewDesc.clearDepth = true;
+        m_assetManager->create<Material>(std::string(kDefaultMaterialName), material);
+    }
 
-		m_mainView = m_context.renderer->createView(viewDesc);
+    void GameLayer::configureRenderPipeline()
+    {
+        gfx::ViewDesc viewDesc{};
+        viewDesc.camera = {};
+        viewDesc.target = m_context.renderer->getBackBufferTarget();
+        viewDesc.viewport = {0, 0, static_cast<uint32_t>(m_context.window->getWidth()),
+                             static_cast<uint32_t>(m_context.window->getHeight())};
+        viewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
+        viewDesc.clearDepth = true;
 
-		m_context.renderer->setViewOrder({m_mainView});
-	}
+        m_mainView = m_context.renderer->createView(viewDesc);
+
+        m_context.renderer->setViewOrder({m_mainView});
+    }
 } // namespace triple::game
