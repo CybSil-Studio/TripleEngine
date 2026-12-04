@@ -7,22 +7,23 @@
 #include "triple/editor/EditorLayer.h"
 #include "triple/editor/UI/ImGuiLayer.h"
 
-int main() {
-	std::unique_ptr<triple::core::Engine> app = std::make_unique<triple::core::Engine>();
-	app->init();
+int main()
+{
+    std::unique_ptr<triple::core::Engine> app = std::make_unique<triple::core::Engine>();
+    app->init();
 
-	auto game = std::make_unique<triple::game::GameLayer>();
-	auto editor = std::make_unique<triple::editor::EditorLayer>(game.get());
-	auto imgui = std::make_unique<triple::editor::ImGuiLayer>(
-	    game.get(), &editor->sunLight, &editor->ambientColor, &editor->loadedModels);
+    auto game = std::make_unique<triple::game::GameLayer>();
+    auto editor = std::make_unique<triple::editor::EditorLayer>(game.get());
+    auto imgui = std::make_unique<triple::editor::ImGuiLayer>(game.get(), &editor->sunLight, &editor->ambientColor,
+                                                              &editor->loadedModels);
 
-	editor->setImGuiLayer(imgui.get());
+    editor->setImGuiLayer(imgui.get());
 
-	app->pushLayer(std::move(game));
-	app->pushLayer(std::move(editor));
-	app->pushOverlay(std::move(imgui));
+    app->pushLayer(std::move(game));
+    app->pushLayer(std::move(editor));
+    app->pushOverlay(std::move(imgui));
 
-	triple::core::Engine::ErrorCode code = app->run("Triple Engine v(0.1.0-pre-alpha)", 1280, 720);
+    triple::core::Engine::ErrorCode code = app->run("Triple Engine v(0.1.0-pre-alpha)", 1280, 720);
 
-	return static_cast<int>(code);
+    return static_cast<int>(code);
 }
