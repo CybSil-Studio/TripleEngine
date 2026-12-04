@@ -2,6 +2,7 @@
 
 #include <triple/log/Logger.h>
 
+#include "entt/entity/fwd.hpp"
 #include "triple/game/asset/AssetManager.h"
 #include "triple/game/asset/MaterialInstance.h"
 
@@ -10,16 +11,19 @@
 namespace triple::game {
 	std::vector<std::vector<MaterialInstance>> makeMaterialInstancesForModel(const Model &model);
 
-	entt::entity EntityFactory::createMeshEntity(TypedAssetID<Model> model,
-	                                             TransformComponent transform) {
+	entt::entity EntityFactory::createMeshEntity(
+	    TypedAssetID<Model> model, TransformComponent transform
+	) {
 		entt::entity entity = m_registry.create();
 		m_registry.emplace<TransformComponent>(entity, transform);
 
 		const Model *modelPtr = m_assetManager.storageFor<Model>().get(model);
 		if (!modelPtr) {
-			triple::log::Logger::moduleError("EntityFactory",
-			                                 "createMeshEntity: invalid or missing Model asset, "
-			                                 "entity created without MeshRendererComponent");
+			triple::log::Logger::moduleError(
+			    "EntityFactory",
+			    "createMeshEntity: invalid or missing Model asset, "
+			    "entity created without MeshRendererComponent"
+			);
 			return entity;
 		}
 
@@ -28,6 +32,15 @@ namespace triple::game {
 		meshRenderer.materialInstances = makeMaterialInstancesForModel(*modelPtr);
 
 		m_registry.emplace<MeshRendererComponent>(entity, std::move(meshRenderer));
+
+		return entity;
+	}
+
+	entt::entity EntityFactory::createCamera(CameraComponent camera, TransformComponent transform) {
+		entt::entity entity = m_registry.create();
+
+		m_registry.emplace<CameraComponent>(entity, camera);
+		m_registry.emplace<CameraComponent>(entity, transform);
 
 		return entity;
 	}
