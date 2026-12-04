@@ -9,24 +9,25 @@
 
 #include "InputAction.h"
 
-namespace triple::core {
-	class CORE_API ActionMap {
-	public:
-		ActionMap(core::InputSystem *inputSystem);
-		~ActionMap();
+namespace triple::core
+{
+    class CORE_API ActionMap
+    {
+    public:
+        ActionMap(core::InputSystem *inputSystem);
+        ~ActionMap();
 
-		void bind(const std::string &name, std::vector<InputTrigger> triggers,
-		          std::function<void()> callback);
+        void bind(const std::string &name, std::vector<InputTrigger> triggers, std::function<void()> callback);
 
-		void update();
+        void update();
 
-	private:
-		struct Impl;
-		Impl *m_impl;
+    private:
+        struct Impl;
+        Impl *m_impl;
 
-		bool checkTrigger(const InputTrigger &t);
-		core::InputSystem *m_inputSystem;
-	};
+        bool checkTrigger(const InputTrigger &t);
+        core::InputSystem *m_inputSystem;
+    };
 
 } // namespace triple::core
 

@@ -4,43 +4,56 @@
 #include <type_traits>
 #include <functional>
 
-enum class ModuleType { OpenGLRenderer = 0 };
+enum class ModuleType
+{
+    OpenGLRenderer = 0
+};
 
-namespace std {
-	template <>
-	struct hash<ModuleType> {
-		size_t operator()(const ModuleType &key) const noexcept {
-			return std::hash<std::underlying_type_t<ModuleType>>{}(
-			    static_cast<std::underlying_type_t<ModuleType>>(key));
-		}
-	};
+namespace std
+{
+    template <> struct hash<ModuleType>
+    {
+        size_t operator()(const ModuleType &key) const noexcept
+        {
+            return std::hash<std::underlying_type_t<ModuleType>>{}(
+                static_cast<std::underlying_type_t<ModuleType>>(key));
+        }
+    };
 } // namespace std
 
 #include <memory>
 #include <unordered_map>
 #include "triple/core/base/IModule.h"
 
-namespace triple::core {
-	class ModuleService {
-	public:
-		enum class ErrorCode { None, FailedToLoadOpenGL, ModuleAlreadyLoaded, UnknownModuleType };
+namespace triple::core
+{
+    class ModuleService
+    {
+    public:
+        enum class ErrorCode
+        {
+            None,
+            FailedToLoadOpenGL,
+            ModuleAlreadyLoaded,
+            UnknownModuleType
+        };
 
-		ModuleService(std::string modulesPath);
-		ErrorCode loadModule(ModuleType type);
-		void unloadModule(ModuleType type);
-		IModule *getModule(ModuleType type);
-		std::string getLoaderClassName();
+        ModuleService(std::string modulesPath);
+        ErrorCode loadModule(ModuleType type);
+        void unloadModule(ModuleType type);
+        IModule *getModule(ModuleType type);
+        std::string getLoaderClassName();
 
-		~ModuleService();
+        ~ModuleService();
 
-		ModuleService(const ModuleService &) = delete;
-		ModuleService &operator=(const ModuleService &) = delete;
-		ModuleService(ModuleService &&) = delete;
-		ModuleService &operator=(ModuleService &&) = delete;
+        ModuleService(const ModuleService &) = delete;
+        ModuleService &operator=(const ModuleService &) = delete;
+        ModuleService(ModuleService &&) = delete;
+        ModuleService &operator=(ModuleService &&) = delete;
 
-	private:
-		std::unordered_map<ModuleType, std::unique_ptr<IModule>> m_modules;
-		std::string m_modulesPath;
-	};
+    private:
+        std::unordered_map<ModuleType, std::unique_ptr<IModule>> m_modules;
+        std::string m_modulesPath;
+    };
 } // namespace triple::core
 #endif

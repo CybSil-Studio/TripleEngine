@@ -5,61 +5,76 @@
 using namespace triple::core;
 using namespace triple::math;
 
-namespace triple::editor {
-	void EditorLayer::onAttach(const core::EngineContext &ctx) {
-		m_window = ctx.window;
-		m_actionMap = std::make_unique<core::ActionMap>(ctx.inputSystem);
+namespace triple::editor
+{
+    void EditorLayer::onAttach(const core::EngineContext &ctx)
+    {
+        m_window = ctx.window;
+        m_actionMap = std::make_unique<core::ActionMap>(ctx.inputSystem);
 
-		ambientColor = Vec3(0.53f, 0.65f, 0.85f);
+        ambientColor = Vec3(0.53f, 0.65f, 0.85f);
 
-		sunLight.color = Vec3(1.0f, 0.95f, 0.8f);
-		sunLight.azimuth = 40.0f;
-		sunLight.elevation = 45.0f;
-		sunLight.intensity = 1.8f;
+        sunLight.color = Vec3(1.0f, 0.95f, 0.8f);
+        sunLight.azimuth = 40.0f;
+        sunLight.elevation = 45.0f;
+        sunLight.intensity = 1.8f;
 
-		loadCallbacks();
-	}
+        loadCallbacks();
+    }
 
-	void EditorLayer::onDetach() {}
+    void EditorLayer::onDetach()
+    {
+    }
 
-	void EditorLayer::onUpdate(float dt) { m_actionMap->update(); }
+    void EditorLayer::onUpdate(float dt)
+    {
+        m_actionMap->update();
+    }
 
-	void EditorLayer::onRender(float t) {}
+    void EditorLayer::onRender(float t)
+    {
+    }
 
-	void EditorLayer::onEvent(core::Event &e) {}
+    void EditorLayer::onEvent(core::Event &e)
+    {
+    }
 
-	void EditorLayer::loadCallbacks() {
-		InputTrigger fullscreenTrigger;
-		fullscreenTrigger.type = InputTriggerType::Key;
-		fullscreenTrigger.state = TriggerState::Pressed;
-		fullscreenTrigger.key = KeyCode::F11;
+    void EditorLayer::loadCallbacks()
+    {
+        InputTrigger fullscreenTrigger;
+        fullscreenTrigger.type = InputTriggerType::Key;
+        fullscreenTrigger.state = TriggerState::Pressed;
+        fullscreenTrigger.key = KeyCode::F11;
 
-		m_actionMap->bind("ToggleFullscreen", {fullscreenTrigger},
-		                  [this]() { m_window->setFullscreen(!m_window->isFullscreen()); });
+        m_actionMap->bind("ToggleFullscreen", {fullscreenTrigger},
+                          [this]() { m_window->setFullscreen(!m_window->isFullscreen()); });
 
-		InputTrigger captureMouseTrigger;
-		captureMouseTrigger.type = InputTriggerType::Key;
-		captureMouseTrigger.state = TriggerState::Pressed;
-		captureMouseTrigger.key = KeyCode::F10;
+        InputTrigger captureMouseTrigger;
+        captureMouseTrigger.type = InputTriggerType::Key;
+        captureMouseTrigger.state = TriggerState::Pressed;
+        captureMouseTrigger.key = KeyCode::F10;
 
-		m_actionMap->bind("ToggleCaptureMouse", {captureMouseTrigger},
-		                  [this]() { m_window->setCursorCapture(!m_window->isCursorCaptured()); });
+        m_actionMap->bind("ToggleCaptureMouse", {captureMouseTrigger},
+                          [this]() { m_window->setCursorCapture(!m_window->isCursorCaptured()); });
 
-		InputTrigger debugMenuTrigger;
-		debugMenuTrigger.type = InputTriggerType::Key;
-		debugMenuTrigger.state = TriggerState::Pressed;
-		debugMenuTrigger.key = KeyCode::F9;
-		m_actionMap->bind("ToggleDebugMenu", {debugMenuTrigger}, [this]() {
-			if (m_isDebugVisible) {
-				m_window->setCursorCapture(m_lastCursorCaptureState);
-				m_imguiLayer->hide();
-				m_isDebugVisible = false;
-			} else {
-				m_lastCursorCaptureState = m_window->isCursorCaptured();
-				m_window->setCursorCapture(false);
-				m_imguiLayer->show();
-				m_isDebugVisible = true;
-			}
-		});
-	}
+        InputTrigger debugMenuTrigger;
+        debugMenuTrigger.type = InputTriggerType::Key;
+        debugMenuTrigger.state = TriggerState::Pressed;
+        debugMenuTrigger.key = KeyCode::F9;
+        m_actionMap->bind("ToggleDebugMenu", {debugMenuTrigger}, [this]() {
+            if (m_isDebugVisible)
+            {
+                m_window->setCursorCapture(m_lastCursorCaptureState);
+                m_imguiLayer->hide();
+                m_isDebugVisible = false;
+            }
+            else
+            {
+                m_lastCursorCaptureState = m_window->isCursorCaptured();
+                m_window->setCursorCapture(false);
+                m_imguiLayer->show();
+                m_isDebugVisible = true;
+            }
+        });
+    }
 } // namespace triple::editor
