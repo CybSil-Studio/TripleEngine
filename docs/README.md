@@ -2,6 +2,7 @@
 
 ## Workflow
 - [Git branches and commits](workflow/git.md)
+- [Code style](workflow/code-style.md)
 
 ## Architecture
 - [Renderer](architecture/renderer.md)
