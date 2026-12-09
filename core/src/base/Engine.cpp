@@ -121,6 +121,9 @@ namespace triple::core
         ctx.inputSystem = m_impl->inputSystem.get();
         ctx.frameArena = m_impl->frameArena.get();
 
+        if (m_onReady)
+            m_onReady(ctx);
+
         for (auto &layer : m_layerStack)
         {
             layer->onAttach(ctx);
@@ -159,6 +162,9 @@ namespace triple::core
 
             m_impl->renderer->present();
         }
+
+        if (m_onShutdown)
+            m_onShutdown();
 
         return ErrorCode::None;
     }

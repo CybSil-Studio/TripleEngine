@@ -20,3 +20,4 @@
 - [0004: Deferred (Opaque/Cutoff) + Forward (Transparent) hybrid](decisions/0004-deferred-opaque-forward-transparent.md)
 - [0005: GLSL composition via `#pragma include`](decisions/0005-shader-pragma-include.md)
 - [0006: `MaterialInstance` for per-object overrides](decisions/0006-material-instance.md)
+- [0007: Separation of GameLayer into three parts](decisions/0007-separation-game-layer.md)
