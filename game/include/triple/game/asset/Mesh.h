@@ -6,12 +6,14 @@
 
 #include "Primitive.h"
 
-namespace triple::game {
-	struct Mesh {
-	public:
-		std::string name;
-		std::vector<Primitive> primitives;
-	};
+namespace triple::game
+{
+    struct Mesh
+    {
+    public:
+        std::string name;
+        std::vector<Primitive> primitives;
+    };
 } // namespace triple::game
 
 #endif // MESH_H

@@ -13,33 +13,41 @@
 #include "triple/editor/UI/ImGuiLayer.h"
 #include "triple/editor/SunLight.h"
 
-namespace triple::editor {
-	class EditorLayer : public core::Layer {
-	public:
-		EditorLayer(game::GameLayer *game) : m_gameLayer(game) {}
+namespace triple::editor
+{
+    class EditorLayer : public core::Layer
+    {
+    public:
+        EditorLayer(game::GameLayer *game) : m_gameLayer(game)
+        {
+        }
 
-		void onAttach(const core::EngineContext &ctx) override;
-		void onDetach() override;
-		void onUpdate(float dt) override;
-		void onRender(float t) override;
-		void onEvent(core::Event &e) override;
+        void onAttach(const core::EngineContext &ctx) override;
+        void onDetach() override;
+        void onUpdate(float dt) override;
+        void onRender(float t) override;
+        void onEvent(core::Event &e) override;
 
-		void setImGuiLayer(ImGuiLayer *layer) { m_imguiLayer = layer; }
-		void loadCallbacks();
+        void setImGuiLayer(ImGuiLayer *layer)
+        {
+            m_imguiLayer = layer;
+        }
 
-		std::vector<std::string> loadedModels;
-		math::Vec3 ambientColor;
-		editor::SunLight sunLight;
+        void loadCallbacks();
 
-	private:
-		game::GameLayer *m_gameLayer = nullptr;
-		ImGuiLayer *m_imguiLayer = nullptr;
-		core::IWindow *m_window = nullptr;
-		std::unique_ptr<core::ActionMap> m_actionMap;
+        std::vector<std::string> loadedModels;
+        math::Vec3 ambientColor;
+        editor::SunLight sunLight;
 
-		bool m_isDebugVisible = true;
-		bool m_lastCursorCaptureState = true;
-	};
+    private:
+        game::GameLayer *m_gameLayer = nullptr;
+        ImGuiLayer *m_imguiLayer = nullptr;
+        core::IWindow *m_window = nullptr;
+        std::unique_ptr<core::ActionMap> m_actionMap;
+
+        bool m_isDebugVisible = true;
+        bool m_lastCursorCaptureState = true;
+    };
 } // namespace triple::editor
 
 #endif // EDITOR_APP_H
