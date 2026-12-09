@@ -5,27 +5,37 @@
 
 #include <triple/core/base/EngineContext.h>
 
+#include "entt/entity/fwd.hpp"
 #include "triple/game/ecs/Scene.h"
 #include "triple/game/ecs/EntityFactory.h"
 
 #include "triple/game/asset/AssetManager.h"
 #include "triple/game/render/GpuResourceRegistry.h"
+#include "triple/game/CameraSettings.h"
 
 namespace triple::game
 {
     class GameRuntime
     {
     public:
+        GameRuntime() = default;
+
         GameRuntime(const GameRuntime &) = delete;
         GameRuntime &operator=(const GameRuntime &) = delete;
+
+    public:
+        CameraSettings cameraSettings;
 
     public:
         void init(core::EngineContext context)
         {
             m_context = context;
+            load();
         }
 
-        void shutdown();
+        void shutdown()
+        {
+        }
 
     public:
         void render(float time);
@@ -53,17 +63,14 @@ namespace triple::game
             return *m_assetManager;
         }
 
-        EntityFactory &factory()
+        entt::entity camera()
         {
-            return m_entityFactory;
-        }
-
-        [[nodiscard]] const EntityFactory &factory() const
-        {
-            return m_entityFactory;
+            return m_cameraEntity;
         }
 
     private:
+        void cameraUpdate(float dt);
+        void cameraInit();
         void load();
         void registerDefaultAssets();
         void configureRenderPipeline();
@@ -71,13 +78,12 @@ namespace triple::game
     private:
         core::EngineContext m_context;
 
-        EntityFactory m_entityFactory;
-
         std::unique_ptr<AssetManager> m_assetManager;
         std::unique_ptr<GpuResourceRegistry> m_gpuRegistry;
         std::unique_ptr<Scene> m_scene;
 
     private:
         gfx::ViewHandle m_mainView;
+        entt::entity m_cameraEntity;
     };
 } // namespace triple::game

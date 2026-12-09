@@ -1,7 +1,10 @@
 #pragma once
 
+#include <memory>
+
 #include <entt/entt.hpp>
-#include "entt/entity/fwd.hpp"
+
+#include "triple/game/ecs/EntityFactory.h"
 
 namespace triple::game
 {
@@ -10,48 +13,26 @@ namespace triple::game
     class Scene
     {
     public:
-        void onUpdate(float dt);
+        Scene(AssetManager *assets) : m_assets(assets)
+        {
+            m_factory = std::make_unique<EntityFactory>(m_registry, *assets);
+        }
 
         entt::registry &registry()
         {
             return m_registry;
         }
 
-    public:
-        [[nodiscard]] entt::entity create()
+        EntityFactory &entityFactory()
         {
-            return m_registry.create();
+            return *m_factory;
         }
 
-        template <typename T, typename... Args> T &add(entt::entity e, Args &&...args)
-        {
-            return m_registry.emplace_or_replace<T>(e, std::forward<Args>(args)...);
-        }
-
-        template <typename T> [[nodiscard]] T &get(entt::entity e)
-        {
-            return m_registry.get<T>(e);
-        }
-
-        template <typename T> [[nodiscard]] T *tryGet(entt::entity e)
-        {
-            return m_registry.try_get<T>(e);
-        }
-
-        template <class T> [[nodiscard]] bool has(entt::entity e) const
-        {
-            return m_registry.all_of<T>(e);
-        }
-
-        template <typename T> void remove(entt::entity e)
-        {
-            m_registry.remove<T>(e);
-        }
+        void onUpdate(float dt);
 
     private:
         entt::registry m_registry;
-        entt::entity m_camera;
-
+        std::unique_ptr<EntityFactory> m_factory;
         AssetManager *m_assets;
     };
 } // namespace triple::game

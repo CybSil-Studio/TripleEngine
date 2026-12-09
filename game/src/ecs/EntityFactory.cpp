@@ -2,7 +2,6 @@
 
 #include <triple/log/Logger.h>
 
-#include "entt/entity/fwd.hpp"
 #include "triple/game/asset/AssetManager.h"
 #include "triple/game/asset/MaterialInstance.h"
 
@@ -30,16 +29,6 @@ namespace triple::game
         meshRenderer.materialInstances = makeMaterialInstancesForModel(*modelPtr);
 
         m_registry.emplace<MeshRendererComponent>(entity, std::move(meshRenderer));
-
-        return entity;
-    }
-
-    entt::entity EntityFactory::createCamera(CameraComponent camera, TransformComponent transform)
-    {
-        entt::entity entity = m_registry.create();
-
-        m_registry.emplace<CameraComponent>(entity, camera);
-        m_registry.emplace<CameraComponent>(entity, transform);
 
         return entity;
     }

@@ -2,11 +2,9 @@
 
 #include <entt/entt.hpp>
 
-#include "entt/entity/fwd.hpp"
 #include "triple/game/asset/Model.h"
 
 #include "TransformComponent.h"
-#include "triple/game/ecs/CameraComponent.h"
 
 namespace triple::game
 {
@@ -21,7 +19,6 @@ namespace triple::game
         }
 
         entt::entity createMeshEntity(TypedAssetID<Model> model, TransformComponent transform = {});
-        entt::entity createCamera(CameraComponent camera = {}, TransformComponent transform = {});
 
     private:
         entt::registry &m_registry;

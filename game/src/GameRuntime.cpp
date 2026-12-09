@@ -4,6 +4,8 @@
 
 #include <triple/log/Logger.h>
 
+#include "triple/game/utils/TransformUtils.h"
+
 #include <triple/core/event/WindowResizeEvent.h>
 
 #include "triple/game/ecs/Scene.h"
@@ -48,10 +50,93 @@ namespace triple::game
     void GameRuntime::update(float dt)
     {
         scene().onUpdate(dt);
+        cameraUpdate(dt);
     }
 
     void GameRuntime::onResize(uint32_t width, uint32_t height)
     {
+    }
+
+    void GameRuntime::cameraUpdate(float dt)
+    {
+        entt::registry &registry = scene().registry();
+
+        TransformComponent &cameraTransform = registry.get<TransformComponent>(m_cameraEntity);
+
+        math::Vec2 delta = m_context.inputSystem->getMouseDelta();
+        cameraTransform.rotationEuler.y += -delta.x * cameraSettings.sensitivity; // yaw
+        cameraTransform.rotationEuler.x += delta.y * cameraSettings.sensitivity;  // pitch
+        cameraTransform.rotationEuler.x = math::clamp(cameraTransform.rotationEuler.x, -89.0f, 89.0f);
+
+        math::Vec3 dir(0, 0, 0);
+        if (m_context.inputSystem->isKeyDown(core::KeyCode::W))
+            dir.z += 1;
+
+        if (m_context.inputSystem->isKeyDown(core::KeyCode::S))
+        {
+            dir.z -= 1;
+        }
+        if (m_context.inputSystem->isKeyDown(core::KeyCode::A))
+        {
+            dir.x -= 1;
+        }
+        if (m_context.inputSystem->isKeyDown(core::KeyCode::D))
+        {
+            dir.x += 1;
+        }
+        if (m_context.inputSystem->isKeyDown(core::KeyCode::Space))
+        {
+            dir.y += 1;
+        }
+        if (m_context.inputSystem->isKeyDown(core::KeyCode::LeftShift))
+        {
+            dir.y -= 1;
+        }
+
+        if (m_context.inputSystem->isMouseButtonDown(core::MouseButton::Button5))
+        {
+            cameraSettings.cameraSpeed += cameraSettings.cameraSpeedChange * dt;
+        }
+        else if (m_context.inputSystem->isMouseButtonDown(core::MouseButton::Button4))
+        {
+            cameraSettings.cameraSpeed -= cameraSettings.cameraSpeedChange * dt;
+        }
+
+        cameraSettings.cameraSpeed =
+            math::clamp(cameraSettings.cameraSpeed, cameraSettings.cameraSpeedMin, cameraSettings.cameraSpeedMax);
+
+        if (dir.length() > 0)
+        {
+            dir = dir.normalized() * cameraSettings.cameraSpeed * dt;
+
+            math::Vec3 fwd = TransformUtils::forward(cameraTransform);
+            if (cameraSettings.lockY)
+            {
+                fwd.y = 0;
+                fwd = fwd.normalized();
+            }
+            math::Vec3 rightVec = TransformUtils::right(cameraTransform);
+            math::Vec3 up(0, 1, 0);
+
+            cameraTransform.position += fwd * dir.z;
+            cameraTransform.position += rightVec * dir.x;
+            cameraTransform.position += up * dir.y;
+        }
+    }
+
+    void GameRuntime::cameraInit()
+    {
+        entt::registry &registry = scene().registry();
+
+        m_cameraEntity = registry.create();
+
+        auto &transform = registry.emplace<TransformComponent>(m_cameraEntity);
+
+        auto &camera = registry.emplace<CameraComponent>(m_cameraEntity);
+        camera.aspectRatio = 16.0f / 9.0f;
+        camera.fov = 70.0f;
+        camera.farPlane = 1000.0f;
+        camera.nearPlane = 0.01f;
     }
 
     void GameRuntime::load()
@@ -72,6 +157,7 @@ namespace triple::game
         RenderSystem::setAssetManager(m_assetManager.get());
 
         configureRenderPipeline();
+        cameraInit();
     }
 
     TypedAssetID<Texture> genSolidTexture(AssetManager &assetManager, const std::string &name, uint8_t r, uint8_t g,
