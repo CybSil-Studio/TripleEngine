@@ -8,7 +8,8 @@
 
 namespace triple::gl
 {
-    template <typename T> class ResourcePool final : public IResourcePool
+    template <typename T>
+    class ResourcePool final : public IResourcePool
     {
     public:
         gfx::GpuHandle create(T &&value)
@@ -38,7 +39,8 @@ namespace triple::gl
             return (slot.alive && slot.generation == h.generation) ? &slot.data : nullptr;
         }
 
-        template <typename Fn> void forEachAlive(Fn &&fn)
+        template <typename Fn>
+        void forEachAlive(Fn &&fn)
         {
             for (auto &slot : m_slots)
                 if (slot.alive)

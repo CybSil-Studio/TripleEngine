@@ -8,29 +8,35 @@
 
 namespace triple::gl
 {
-    template <typename T> struct ResourceTraits;
+    template <typename T>
+    struct ResourceTraits;
 
-    template <> struct ResourceTraits<GLTextureRes>
+    template <>
+    struct ResourceTraits<GLTextureRes>
     {
         static constexpr ResourceType kType = ResourceType::Texture;
     };
 
-    template <> struct ResourceTraits<GLShaderRes>
+    template <>
+    struct ResourceTraits<GLShaderRes>
     {
         static constexpr ResourceType kType = ResourceType::Shader;
     };
 
-    template <> struct ResourceTraits<GLGeometryRes>
+    template <>
+    struct ResourceTraits<GLGeometryRes>
     {
         static constexpr ResourceType kType = ResourceType::Geometry;
     };
 
-    template <> struct ResourceTraits<GLViewRes>
+    template <>
+    struct ResourceTraits<GLViewRes>
     {
         static constexpr ResourceType kType = ResourceType::View;
     };
 
-    template <> struct ResourceTraits<GLRenderTargetRes>
+    template <>
+    struct ResourceTraits<GLRenderTargetRes>
     {
         static constexpr ResourceType kType = ResourceType::RenderTarget;
     };
@@ -47,7 +53,8 @@ namespace triple::gl
             m_pools[idx(ResourceType::RenderTarget)] = std::make_unique<ResourcePool<GLRenderTargetRes>>();
         }
 
-        template <typename T> ResourcePool<T> &pool()
+        template <typename T>
+        ResourcePool<T> &pool()
         {
             return static_cast<ResourcePool<T> &>(*m_pools[idx(ResourceTraits<T>::kType)]);
         }

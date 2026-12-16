@@ -16,22 +16,26 @@ namespace triple::log
     class Logger
     {
     public:
-        template <typename... Args> static void info(std::string_view fmtStr, Args &&...args)
+        template <typename... Args>
+        static void info(std::string_view fmtStr, Args &&...args)
         {
             logMessage(LogLevel::Info, fmt::vformat(fmtStr, fmt::make_format_args(args...)));
         }
 
-        template <typename... Args> static void warn(std::string_view fmtStr, Args &&...args)
+        template <typename... Args>
+        static void warn(std::string_view fmtStr, Args &&...args)
         {
             logMessage(LogLevel::Warn, fmt::vformat(fmtStr, fmt::make_format_args(args...)));
         }
 
-        template <typename... Args> static void error(std::string_view fmtStr, Args &&...args)
+        template <typename... Args>
+        static void error(std::string_view fmtStr, Args &&...args)
         {
             logMessage(LogLevel::Error, fmt::vformat(fmtStr, fmt::make_format_args(args...)));
         }
 
-        template <typename... Args> static void critical(std::string_view fmtStr, Args &&...args)
+        template <typename... Args>
+        static void critical(std::string_view fmtStr, Args &&...args)
         {
             logMessage(LogLevel::Critical, fmt::vformat(fmtStr, fmt::make_format_args(args...)));
         }

@@ -34,12 +34,14 @@ namespace triple::game
         std::unordered_map<std::string, TypedAssetID<Texture>> textures;
     };
 
-    template <> struct AssetTypeOf<Material>
+    template <>
+    struct AssetTypeOf<Material>
     {
         static constexpr AssetType kValue = AssetType::Material;
     };
 
-    template <> struct LoadParamsOf<Material>
+    template <>
+    struct LoadParamsOf<Material>
     {
         using Type = MaterialLoadParams;
     };

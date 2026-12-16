@@ -11,7 +11,8 @@ enum class ModuleType
 
 namespace std
 {
-    template <> struct hash<ModuleType>
+    template <>
+    struct hash<ModuleType>
     {
         size_t operator()(const ModuleType &key) const noexcept
         {

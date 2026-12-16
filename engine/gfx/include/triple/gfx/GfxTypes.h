@@ -17,7 +17,8 @@ namespace triple::gfx
     inline constexpr GpuHandle kInvalidGpuHandle{(std::numeric_limits<uint32_t>::max)(),
                                                  (std::numeric_limits<uint32_t>::max)()};
 
-    template <typename Tag> struct TypedGpuHandle
+    template <typename Tag>
+    struct TypedGpuHandle
     {
         GpuHandle raw = kInvalidGpuHandle;
 

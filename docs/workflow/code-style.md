@@ -13,6 +13,7 @@ Naming: [.clang-tidy](../../.clang-tidy).
 - `public:`, `protected:` and `private:` are aligned with `class` / `struct`.
 - `case` labels are aligned with `switch`.
 - Definitions are separated by one empty line.
+- `template <...>` goes on its own line, above the class or function.
 - No more than one empty line in a row.
 - Namespaces end with a `// namespace name` comment.
 - `*` and `&` stick to the name: `Type *ptr`, `const Type &ref`.

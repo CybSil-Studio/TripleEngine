@@ -3,3 +3,4 @@ SortIncludes: Never
 AccessModifierOffset: -4
 NamespaceIndentation: All
 SeparateDefinitionBlocks: Always
+BreakTemplateDeclarations: Yes

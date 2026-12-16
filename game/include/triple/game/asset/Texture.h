@@ -15,12 +15,14 @@ namespace triple::game
         std::vector<unsigned char> pixels;
     };
 
-    template <> struct AssetTypeOf<Texture>
+    template <>
+    struct AssetTypeOf<Texture>
     {
         static constexpr AssetType kValue = AssetType::Texture;
     };
 
-    template <> struct LoadParamsOf<Texture>
+    template <>
+    struct LoadParamsOf<Texture>
     {
         using Type = TextureLoadParams;
     };

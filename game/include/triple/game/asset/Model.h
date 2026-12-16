@@ -29,12 +29,14 @@ namespace triple::game
                              -std::numeric_limits<float>::max()};
     };
 
-    template <> struct AssetTypeOf<Model>
+    template <>
+    struct AssetTypeOf<Model>
     {
         static constexpr AssetType kValue = AssetType::Model;
     };
 
-    template <> struct LoadParamsOf<Model>
+    template <>
+    struct LoadParamsOf<Model>
     {
         using Type = ModelLoadParams;
     };
