@@ -2,6 +2,7 @@
 
 #include <triple/core/event/EventBus.h>
 #include <triple/gfx/IRenderer.h>
+#include <triple/log/Logger.h>
 
 #include "triple/game/asset/AssetManager.h"
 
@@ -25,6 +26,12 @@ namespace triple::game
             assert(false && "Unsupported channel count");
             return gfx::TextureFormat::Rgba8;
         }
+    }
+
+    static void logUploadError(const gfx::IRenderer &renderer, std::string_view resource)
+    {
+        triple::log::Logger::moduleError("GpuResourceRegistry", "Failed to upload {}: {}", resource,
+                                         renderer.getLastError());
     }
 
     GpuResourceRegistry::GpuResourceRegistry(gfx::IRenderer *renderer, core::EventBus *bus, AssetManager *manager)
@@ -52,6 +59,10 @@ namespace triple::game
                     texture->pixels.data(),
                 };
                 gfx::TextureHandle h = m_renderer->uploadTexture(desc);
+                if (!h.isValid())
+                {
+                    logUploadError(*m_renderer, "texture");
+                }
 
                 m_handles[GpuResourceKey{AssetType::Texture, event.id()}] = h.raw;
             }
@@ -74,6 +85,10 @@ namespace triple::game
                 assert(shader != nullptr && "AssetLoaded fired but shader not found in storage");
 
                 gfx::ShaderHandle h = m_renderer->uploadShader(shader->desc);
+                if (!h.isValid())
+                {
+                    logUploadError(*m_renderer, "shader");
+                }
 
                 m_handles[GpuResourceKey{AssetType::Shader, event.id()}] = h.raw;
             }
@@ -104,6 +119,10 @@ namespace triple::game
                 desc.indexCount = static_cast<uint32_t>(model->indices.size());
 
                 gfx::GeometryHandle h = m_renderer->uploadGeometry(desc);
+                if (!h.isValid())
+                {
+                    logUploadError(*m_renderer, "geometry");
+                }
 
                 m_handles[GpuResourceKey{AssetType::Model, event.id()}] = h.raw;
             }

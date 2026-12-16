@@ -1,6 +1,7 @@
 #include "triple/game/asset/ShaderLoader.h"
 
 #include <fstream>
+#include <optional>
 #include <sstream>
 
 #include <nlohmann/json.hpp>
@@ -9,6 +10,8 @@
 
 #include <triple/gfx/DrawCommand.h>
 #include <triple/gfx/UniformAlignment.h>
+
+#include "triple/game/code/ShaderPreprocessor.h"
 
 namespace triple::game
 {
@@ -98,21 +101,18 @@ namespace triple::game
 
     std::optional<Shader> ShaderLoader::load(const ShaderLoadParams &params)
     {
-        const std::string kVertexPath = params.basePath + ".vert";
-        const std::string kFragmentPath = params.basePath + ".frag";
-        const std::string kJsonPath = params.basePath + ".shader.json";
-
-        std::ifstream vsFile(kVertexPath);
-        std::ifstream fsFile(kFragmentPath);
+        std::ifstream vsFile(params.vertexPath);
+        std::ifstream fsFile(params.fragmentPath);
 
         if (!vsFile.is_open())
         {
-            triple::log::Logger::moduleError("ShaderLoader", "Failed to open vertex shader '{}'", kVertexPath);
+            triple::log::Logger::moduleError("ShaderLoader", "Failed to open vertex shader '{}'", params.vertexPath);
             return std::nullopt;
         }
         if (!fsFile.is_open())
         {
-            triple::log::Logger::moduleError("ShaderLoader", "Failed to open fragment shader '{}'", kFragmentPath);
+            triple::log::Logger::moduleError("ShaderLoader", "Failed to open fragment shader '{}'",
+                                             params.fragmentPath);
             return std::nullopt;
         }
 
@@ -120,20 +120,42 @@ namespace triple::game
         vsStream << vsFile.rdbuf();
         fsStream << fsFile.rdbuf();
 
+        ShaderPreprocessor preprocessor;
+
+        std::filesystem::path many[] = {"assets/shaders/engine"};
+        preprocessor.addIncludeDirs(many, 1);
+
+        std::optional<std::string> vsProcessed = preprocessor.process(vsStream.view());
+        std::optional<std::string> fsProcessed = preprocessor.process(fsStream.view());
+
+        if (!vsProcessed)
+        {
+            triple::log::Logger::moduleError("ShaderLoader", "Failed to postprocessing vertex shader {}",
+                                             params.vertexPath);
+            return std::nullopt;
+        }
+        if (!fsProcessed)
+        {
+            triple::log::Logger::moduleError("ShaderLoader", "Failed to postprocessing fragment shader {}",
+                                             params.fragmentPath);
+            return std::nullopt;
+        }
+
         Shader shader;
-        shader.desc.vertexSource = vsStream.str();
-        shader.desc.fragmentSource = fsStream.str();
+        shader.desc.vertexSource = vsProcessed.value();
+        shader.desc.fragmentSource = fsProcessed.value();
 
         // Without a descriptor the shader has no material uniforms or texture slots.
-        if (!params.requireDescriptor)
+        if (params.descriptorPath.empty())
         {
             return shader;
         }
 
-        std::ifstream jsonFile(kJsonPath);
+        std::ifstream jsonFile(params.descriptorPath);
         if (!jsonFile.is_open())
         {
-            triple::log::Logger::moduleError("ShaderLoader", "Failed to open shader descriptor '{}'", kJsonPath);
+            triple::log::Logger::moduleError("ShaderLoader", "Failed to open shader descriptor '{}'",
+                                             params.descriptorPath);
             return std::nullopt;
         }
 
@@ -144,13 +166,15 @@ namespace triple::game
         }
         catch (const nlohmann::json::parse_error &e)
         {
-            triple::log::Logger::moduleError("ShaderLoader", "Failed to parse '{}': {}", kJsonPath, e.what());
+            triple::log::Logger::moduleError("ShaderLoader", "Failed to parse '{}': {}", params.descriptorPath,
+                                             e.what());
             return std::nullopt;
         }
 
         if (!parseUniforms(json, shader) || !parseTextureSlots(json, shader))
         {
-            triple::log::Logger::moduleError("ShaderLoader", "Failed to parse shader descriptor '{}'", kJsonPath);
+            triple::log::Logger::moduleError("ShaderLoader", "Failed to parse shader descriptor '{}'",
+                                             params.descriptorPath);
             return std::nullopt;
         }
 

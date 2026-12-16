@@ -191,59 +191,62 @@ namespace triple::game
         cameraInit();
     }
 
-    TypedAssetID<Texture> genSolidTexture(AssetManager &assetManager, const std::string &name, uint8_t r, uint8_t g,
-                                          uint8_t b, uint8_t a)
+    static TypedAssetID<Texture> createSolidTexture(AssetManager &assetManager, std::string_view name, uint8_t r,
+                                                    uint8_t g, uint8_t b, uint8_t a = 255)
     {
-        Texture tex;
-        tex.width = 1;
-        tex.height = 1;
-        tex.channels = 4;
-        tex.pixels = {r, g, b, a};
+        Texture texture;
+        texture.width = 1;
+        texture.height = 1;
+        texture.channels = 4;
+        texture.pixels = {r, g, b, a};
 
-        return assetManager.create<Texture>(name, std::move(tex));
+        return assetManager.create<Texture>(std::string(name), std::move(texture));
     }
 
     void GameRuntime::registerDefaultAssets()
     {
-        TypedAssetID<Texture> ad =
-            genSolidTexture(*m_assetManager, std::string(kDefaultAlbedoTextureName), 255, 255, 255, 255);
-        TypedAssetID<Texture> mtd =
-            genSolidTexture(*m_assetManager, std::string(kDefaultMetallicTextureName), 0, 0, 0, 255);
-        TypedAssetID<Texture> nd =
-            genSolidTexture(*m_assetManager, std::string(kDefaultNormalTextureName), 128, 128, 255, 255);
-        TypedAssetID<Texture> rd =
-            genSolidTexture(*m_assetManager, std::string(kDefaultRoughnessTextureName), 255, 255, 255, 255);
+        // textures: 1x1 fallbacks for material slots without their own map
+        const auto kAlbedo = createSolidTexture(*m_assetManager, kDefaultAlbedoTextureName, 255, 255, 255);
+        const auto kMetallic = createSolidTexture(*m_assetManager, kDefaultMetallicTextureName, 0, 0, 0);
+        const auto kNormal = createSolidTexture(*m_assetManager, kDefaultNormalTextureName, 128, 128, 255);
+        const auto kRoughness = createSolidTexture(*m_assetManager, kDefaultRoughnessTextureName, 255, 255, 255);
 
-        std::string shaderPath = "assets/shaders/";
+        // shaders
+        const std::string kShaderDir = "assets/shaders/";
+        auto loadShader = [this](std::string_view name, const ShaderLoadParams &params) {
+            return m_assetManager->load<Shader>(std::string(name), params);
+        };
 
-        std::optional<TypedAssetID<Shader>> sd = m_assetManager->load<Shader>(
-            std::string(kGBufferShaderName), ShaderLoadParams{shaderPath + "material/plastic"});
+        const auto kGbufferShader = loadShader(kGBufferShaderName, surfaceShader(kShaderDir + "material/plastic"));
 
-        std::optional<TypedAssetID<Shader>> lp = m_assetManager->load<Shader>(
-            std::string(kLightingPassShaderName), ShaderLoadParams{shaderPath + "standard/lighting_pass", false});
+        const auto kLightingShader =
+            loadShader(kLightingPassShaderName, fullscreenShader(kShaderDir + "standard/lighting_pass"));
 
-        std::optional<TypedAssetID<Shader>> pp = m_assetManager->load<Shader>(
-            std::string(kPostProcessShaderName), ShaderLoadParams{shaderPath + "standard/postprocess", false});
+        const auto kPostProcessShader =
+            loadShader(kPostProcessShaderName, fullscreenShader(kShaderDir + "standard/postprocess"));
 
-        if (!ad.isValid() || !mtd.isValid() || !nd.isValid() || !rd.isValid() || !sd || !lp || !pp)
+        if (!kAlbedo.isValid() || !kMetallic.isValid() || !kNormal.isValid() || !kRoughness.isValid() ||
+            !kGbufferShader || !kLightingShader || !kPostProcessShader)
         {
-            triple::log::Logger::moduleCritical("GameLayer",
+            triple::log::Logger::moduleCritical("GameRuntime",
                                                 "The default resources were not loaded properly, and the program "
                                                 "cannot continue working normally.");
             return; // TODO: currently just logs, should actually stop startup later
         }
 
+        // material
         Material material;
+        material.shader = *kGbufferShader;
         material.blendMode = MaterialBlendMode::Opaque;
-        material.shader = *sd;
-        material.params[kMetallicParam.data()] = {{0.1f}};
-        material.params[kRoughnessParam.data()] = {{1.0f}};
-        material.params[kAlbedoColorParam.data()] = {{1.0f, 1.0f, 1.0f, 1.0f}};
 
-        material.textures[kAlbedoMapSlot.data()] = ad;
-        material.textures[kMetallicMapSlot.data()] = mtd;
-        material.textures[kNormalMapSlot.data()] = nd;
-        material.textures[kRoughnessMapSlot.data()] = rd;
+        material.params[std::string(kAlbedoColorParam)] = {{1.0f, 1.0f, 1.0f, 1.0f}};
+        material.params[std::string(kMetallicParam)] = {{0.1f}};
+        material.params[std::string(kRoughnessParam)] = {{1.0f}};
+
+        material.textures[std::string(kAlbedoMapSlot)] = kAlbedo;
+        material.textures[std::string(kMetallicMapSlot)] = kMetallic;
+        material.textures[std::string(kNormalMapSlot)] = kNormal;
+        material.textures[std::string(kRoughnessMapSlot)] = kRoughness;
 
         m_assetManager->create<Material>(std::string(kDefaultMaterialName), material);
     }
