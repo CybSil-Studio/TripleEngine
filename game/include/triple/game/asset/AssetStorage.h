@@ -10,7 +10,8 @@
 
 namespace triple::game
 {
-    template <typename T> struct Slot
+    template <typename T>
+    struct Slot
     {
         T value;
         std::string name;
@@ -18,13 +19,15 @@ namespace triple::game
         bool occupied;
     };
 
-    template <typename T> struct InsertResult
+    template <typename T>
+    struct InsertResult
     {
         TypedAssetID<T> id;
         bool wasReload;
     };
 
-    template <typename T> class AssetStorage : public IAssetStorage
+    template <typename T>
+    class AssetStorage : public IAssetStorage
     {
     public:
         InsertResult<T> insert(std::string name, T asset)

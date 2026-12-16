@@ -7,7 +7,8 @@ namespace triple::math
 {
     constexpr float kDeg2Rad = 3.14159265f / 180.0f;
 
-    template <typename T> [[nodiscard]] constexpr T clamp(const T &v, const T &min, const T &max)
+    template <typename T>
+    [[nodiscard]] constexpr T clamp(const T &v, const T &min, const T &max)
     {
         return (v < min) ? min : (v > max) ? max : v;
     }
