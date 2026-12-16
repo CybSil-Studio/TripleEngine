@@ -41,7 +41,7 @@ namespace triple::gl
         // designed feature. Remove or replace with a proper per-frame uniform mechanism. To remove,
         // also delete the glGetUniformLocation calls in OpenGLRenderer::uploadShader
         // (OpenGLResource.cpp) and the glUniform1f/glUniform2f in bindShaderIfNeeded
-        // (openGLRenderer.cpp).
+        // (OpenGLRenderer.cpp).
         GLint timeLocation = -1;       // "uTime" (float, seconds)
         GLint resolutionLocation = -1; // "uResolution" (vec2, view viewport in pixels)
     };
