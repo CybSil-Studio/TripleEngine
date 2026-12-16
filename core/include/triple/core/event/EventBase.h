@@ -4,7 +4,8 @@
 
 namespace triple::core
 {
-    template <typename Derived> class EventBase : public Event
+    template <typename Derived>
+    class EventBase : public Event
     {
     public:
         [[nodiscard]] EventID getTypeID() const override

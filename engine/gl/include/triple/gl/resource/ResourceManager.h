@@ -20,7 +20,8 @@ namespace triple::gl
             m_pools[idx(ResourceType::RenderTarget)] = std::make_unique<ResourcePool<GLRenderTargetRes>>();
         }
 
-        template <typename T> ResourcePool<T> &pool(ResourceType type)
+        template <typename T>
+        ResourcePool<T> &pool(ResourceType type)
         {
             return static_cast<ResourcePool<T> &>(*m_pools[idx(type)]);
         }

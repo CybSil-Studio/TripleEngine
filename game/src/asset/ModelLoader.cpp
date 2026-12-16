@@ -80,7 +80,8 @@ namespace triple::game
 
 namespace triple::game
 {
-    template <typename T> TypedAssetID<T> getDefaultOrAssert(AssetManager *assetManager, std::string_view name)
+    template <typename T>
+    TypedAssetID<T> getDefaultOrAssert(AssetManager *assetManager, std::string_view name)
     {
         auto id = assetManager->storageFor<T>().findByName(std::string(name));
         assert(id.isValid() && "Default asset not registered at startup");

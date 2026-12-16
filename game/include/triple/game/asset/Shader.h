@@ -14,12 +14,14 @@ namespace triple::game
         gfx::ShaderDesc desc;
     };
 
-    template <> struct AssetTypeOf<Shader>
+    template <>
+    struct AssetTypeOf<Shader>
     {
         static constexpr AssetType kValue = AssetType::Shader;
     };
 
-    template <> struct LoadParamsOf<Shader>
+    template <>
+    struct LoadParamsOf<Shader>
     {
         using Type = ShaderLoadParams;
     };

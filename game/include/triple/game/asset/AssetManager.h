@@ -20,7 +20,8 @@ namespace triple::game
         {
         }
 
-        template <typename T> AssetStorage<T> &storageFor()
+        template <typename T>
+        AssetStorage<T> &storageFor()
         {
             auto &slot = m_storages[size_t(AssetTypeOf<T>::kValue)];
             if (!slot)
@@ -30,14 +31,16 @@ namespace triple::game
             return *static_cast<AssetStorage<T> *>(slot.get());
         }
 
-        template <typename T> ILoader<T> &loaderFor()
+        template <typename T>
+        ILoader<T> &loaderFor()
         {
             auto *base = m_loaders[size_t(AssetTypeOf<T>::kValue)].get();
             assert(base && "No loader registered for this asset Type");
             return *static_cast<ILoader<T> *>(base);
         }
 
-        template <typename T> TypedAssetID<T> create(std::string name, T asset)
+        template <typename T>
+        TypedAssetID<T> create(std::string name, T asset)
         {
             auto res = storageFor<T>().insert(std::move(name), std::move(asset));
 
@@ -70,7 +73,8 @@ namespace triple::game
         }
 
         // TODO: not cascading, child assets (textures/materials) are not unloaded automatically
-        template <typename T> void unload(TypedAssetID<T> id)
+        template <typename T>
+        void unload(TypedAssetID<T> id)
         {
             bool removed = storageFor<T>().remove(id.raw);
             if (removed)
@@ -80,7 +84,8 @@ namespace triple::game
             }
         }
 
-        template <typename T> void registerLoader(std::unique_ptr<ILoader<T>> loader)
+        template <typename T>
+        void registerLoader(std::unique_ptr<ILoader<T>> loader)
         {
             m_loaders[size_t(AssetTypeOf<T>::kValue)] = std::move(loader);
         }

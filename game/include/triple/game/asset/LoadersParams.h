@@ -4,7 +4,8 @@
 
 namespace triple::game
 {
-    template <typename T> struct LoadParamsOf;
+    template <typename T>
+    struct LoadParamsOf;
 
     struct ModelLoadParams
     {

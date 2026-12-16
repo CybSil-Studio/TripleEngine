@@ -18,9 +18,11 @@ namespace triple::game
         Count,
     };
 
-    template <typename T> struct AssetTypeOf;
+    template <typename T>
+    struct AssetTypeOf;
 
-    template <typename T> struct TypedAssetID
+    template <typename T>
+    struct TypedAssetID
     {
         AssetID raw = kInvalidAssetId;
 

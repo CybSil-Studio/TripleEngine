@@ -10,7 +10,8 @@ namespace triple::editor
     class UIManager
     {
     public:
-        template <typename T, typename... Args> T *addPanel(Args &&...args)
+        template <typename T, typename... Args>
+        T *addPanel(Args &&...args)
         {
             auto panel = std::make_unique<T>(std::forward<Args>(args)...);
             T *ptr = panel.get();

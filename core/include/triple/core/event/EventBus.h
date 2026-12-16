@@ -15,7 +15,8 @@ namespace triple::core
     public:
         using EventCallbackFn = std::function<void(Event &)>;
 
-        template <typename EventT> void addListener(std::function<void(EventT &)> callback)
+        template <typename EventT>
+        void addListener(std::function<void(EventT &)> callback)
         {
             auto wrapper = [callback](Event &e) { callback(static_cast<EventT &>(e)); };
             m_listeners[typeid(EventT)].push_back(wrapper);
