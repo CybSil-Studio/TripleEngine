@@ -4,7 +4,8 @@
 
 namespace triple::game
 {
-    template <typename T> struct LoadParamsOf;
+    template <typename T>
+    struct LoadParamsOf;
 
     struct ModelLoadParams
     {
@@ -13,9 +14,9 @@ namespace triple::game
 
     struct ShaderLoadParams
     {
-        std::string basePath;
-        // to request a JSON file
-        bool requireDescriptor = true;
+        std::string vertexPath;
+        std::string fragmentPath;
+        std::string descriptorPath; // пусто = без JSON, requireDescriptor больше не нужен
     };
 
     struct TextureLoadParams

@@ -38,6 +38,7 @@ namespace triple::gfx
         virtual void destroyView(ViewHandle handle) = 0;
         virtual void updateView(ViewHandle handle, const ViewDesc &desc) = 0;
         [[nodiscard]] virtual RenderTargetHandle getBackBufferTarget() const = 0;
+        /// Handles are passed in the order in which they should be called.
         virtual void setViewOrder(const std::vector<ViewHandle> &order) = 0;
 
         // frame
