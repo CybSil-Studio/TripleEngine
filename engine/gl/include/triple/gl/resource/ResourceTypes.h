@@ -33,9 +33,9 @@ namespace triple::gl
         GLuint program = 0;
         uint32_t uniformBlockSize = 0;
 
-        GLint modelLocation = -1;      // "u_model"
-        GLint viewLocation = -1;       // "u_view"
-        GLint projectionLocation = -1; // "u_projection"
+        GLint modelLocation = -1;
+        GLint viewLocation = -1;
+        GLint projectionLocation = -1;
 
         // TODO(temp): experimental built-ins added for the rain/post-process shader tests, not a
         // designed feature. Remove or replace with a proper per-frame uniform mechanism. To remove,

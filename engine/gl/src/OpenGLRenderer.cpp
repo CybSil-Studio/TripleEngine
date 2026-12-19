@@ -7,6 +7,8 @@
 
 #include <triple/log/Logger.h>
 
+#include "triple/gfx/GfxDescs.h"
+#include "triple/gfx/ShaderContract.h"
 #include "triple/gl/resource/ResourceTypes.h"
 
 namespace triple::gl
@@ -62,7 +64,7 @@ namespace triple::gl
         glGenBuffers(1, &m_materialUbo);
         glBindBuffer(GL_UNIFORM_BUFFER, m_materialUbo);
         glBufferData(GL_UNIFORM_BUFFER, gfx::kMaxUniformBlockSize, nullptr, GL_DYNAMIC_DRAW);
-        glBindBufferBase(GL_UNIFORM_BUFFER, kMaterialUboBinding, m_materialUbo);
+        glBindBufferBase(GL_UNIFORM_BUFFER, gfx::contract::kMaterialBinding, m_materialUbo);
         glBindBuffer(GL_UNIFORM_BUFFER, 0);
 
         return true;
@@ -113,6 +115,11 @@ namespace triple::gl
     void OpenGLRenderer::setViewOrder(const std::vector<ViewHandle> &order)
     {
         m_viewOrder = order;
+    }
+
+    void OpenGLRenderer::setViewCamera(ViewHandle handle, CameraData camera)
+    {
+        m_resources->pool<GLViewRes>().get(handle.raw)->desc.camera = camera;
     }
 
     void OpenGLRenderer::beginFrame(float time)

@@ -40,6 +40,7 @@ namespace triple::gfx
         [[nodiscard]] virtual RenderTargetHandle getBackBufferTarget() const = 0;
         /// Handles are passed in the order in which they should be called.
         virtual void setViewOrder(const std::vector<ViewHandle> &order) = 0;
+        virtual void setViewCamera(ViewHandle handle, CameraData camera) = 0;
 
         // frame
         virtual void beginFrame(float time) = 0;

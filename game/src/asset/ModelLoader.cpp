@@ -5,6 +5,7 @@
 #include <triple/log/Logger.h>
 
 #include <triple/gfx/GfxDescs.h>
+#include <triple/gfx/ShaderContract.h>
 
 #include "triple/game/asset/AssimpHelper.h"
 #include "triple/game/asset/AssetManager.h"
@@ -30,16 +31,10 @@ namespace triple::game
         return 0;
     }
 
-    // TODO(vertex-layout binding): this always emits the full standard attribute set, and the
-    // `location` below is only correct because every .vert we ship happens to declare the same
-    // locations by hand (see docs/architecture/renderer.md, "Geometry" section). Should instead:
-    // (1) only emit attributes actually computed for the mesh (e.g. skip TANGENT/BITANGENT when
-    //     there's no UV/tangent generation), and
-    // (2) resolve `location` per-shader by matching `semantic` against the shader's declared
-    //     attributes (reflection), the way textureSlots/uniforms already do, instead of both
-    //     sides hardcoding the same numbers.
     gfx::VertexLayout makeStandardVertexLayout()
     {
+        using namespace gfx::contract;
+
         gfx::VertexLayout layout;
         uint32_t offset = 0;
 
@@ -53,11 +48,11 @@ namespace triple::game
             offset += sizeOfVertexAttrib(type);
         };
 
-        addAttr("POSITION", gfx::VertexAttribType::Vec3, 0);
-        addAttr("NORMAL", gfx::VertexAttribType::Vec3, 1);
-        addAttr("TANGENT", gfx::VertexAttribType::Vec3, 2);
-        addAttr("BITANGENT", gfx::VertexAttribType::Vec3, 3);
-        addAttr("TEXCOORD0", gfx::VertexAttribType::Vec2, 4);
+        addAttr(mesh::kPosition.name, mesh::kPosition.type, mesh::kPosition.location);
+        addAttr(mesh::kNormal.name, mesh::kNormal.type, mesh::kNormal.location);
+        addAttr(mesh::kTangent.name, mesh::kTangent.type, mesh::kTangent.location);
+        addAttr(mesh::kBitangent.name, mesh::kBitangent.type, mesh::kBitangent.location);
+        addAttr(mesh::kUV.name, mesh::kUV.type, mesh::kUV.location);
 
         layout.stride = offset;
         return layout;

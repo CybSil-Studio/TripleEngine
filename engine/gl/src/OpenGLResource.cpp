@@ -1,4 +1,5 @@
 #include "triple/gfx/GfxDescs.h"
+#include "triple/gfx/ShaderContract.h"
 #include "triple/gl/OpenGLRenderer.h"
 
 #include <assert.h>
@@ -76,12 +77,14 @@ namespace triple::gl
             return ShaderHandle{};
         }
 
-        GLint modelLoc = glGetUniformLocation(program, "uModel");
-        GLint viewLoc = glGetUniformLocation(program, "uView");
-        GLint projLoc = glGetUniformLocation(program, "uProjection");
+        // TODO: Add FrameData block
+        GLint modelLoc = glGetUniformLocation(program, gfx::contract::uniform::kModel);
+        GLint viewLoc = glGetUniformLocation(program, gfx::contract::uniform::kView);
+        GLint projLoc = glGetUniformLocation(program, gfx::contract::uniform::kProjection);
 
-        GLint timeLoc = glGetUniformLocation(program, "uTime");
-        GLint resolutionLoc = glGetUniformLocation(program, "uResolution");
+        GLint timeLoc = glGetUniformLocation(program, gfx::contract::uniform::kTime);
+        GLint resolutionLoc = glGetUniformLocation(program, gfx::contract::uniform::kResolution);
+        // ---
 
         GpuHandle raw = m_resources->pool<GLShaderRes>().create(
             GLShaderRes{program, desc.uniformBlockSize, modelLoc, viewLoc, projLoc, timeLoc, resolutionLoc});

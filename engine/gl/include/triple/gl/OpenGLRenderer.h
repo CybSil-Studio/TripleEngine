@@ -3,6 +3,8 @@
 #include <memory>
 #include <triple/gfx/IRenderer.h>
 
+#include "triple/gfx/GfxDescs.h"
+#include "triple/gfx/GfxTypes.h"
 #include "triple/gl/resource/ResourceManager.h"
 
 class GLFWwindow;
@@ -55,6 +57,7 @@ namespace triple::gl
         void updateView(ViewHandle handle, const ViewDesc &desc) override;
         [[nodiscard]] RenderTargetHandle getBackBufferTarget() const override;
         void setViewOrder(const std::vector<ViewHandle> &order) override;
+        void setViewCamera(ViewHandle handle, CameraData camera) override;
 
         // frame
         void beginFrame(float time) override;
@@ -86,7 +89,6 @@ namespace triple::gl
 
     private:
         GLuint m_materialUbo = 0;
-        static constexpr GLuint kMaterialUboBinding = 0;
 
         mutable std::string m_lastError;
         std::unique_ptr<ResourceManager> m_resources;

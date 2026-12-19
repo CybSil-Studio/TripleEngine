@@ -24,6 +24,8 @@
 #include "triple/game/asset/ShaderLoader.h"
 #include "triple/game/asset/MaterialLoader.h"
 
+#include "triple/gfx/ShaderContract.h"
+
 namespace triple::game
 {
     void GameRuntime::render(float time)
@@ -38,24 +40,8 @@ namespace triple::game
         const uint32_t kWidth = static_cast<uint32_t>(m_context.window->getWidth());
         const uint32_t kHeight = static_cast<uint32_t>(m_context.window->getHeight());
 
-        gfx::ViewDesc gbufferViewDesc{};
-        gbufferViewDesc.camera = camera;
-        gbufferViewDesc.target = m_gbufferTarget;
-        gbufferViewDesc.viewport = {0, 0, kWidth, kHeight};
-        gbufferViewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
-        gbufferViewDesc.clearDepth = true;
-        gbufferViewDesc.activeColorAttachments = {0, 1, 2};
-        gbufferViewDesc.clearColorAttachments = {0, 1, 2};
-        m_context.renderer->updateView(m_gbufferView, gbufferViewDesc);
-
-        gfx::ViewDesc transparentViewDesc{};
-        transparentViewDesc.camera = camera;
-        transparentViewDesc.target = m_gbufferTarget;
-        transparentViewDesc.viewport = {0, 0, kWidth, kHeight};
-        transparentViewDesc.clearDepth = false;
-        transparentViewDesc.activeColorAttachments = {3};
-        transparentViewDesc.clearColorAttachments = {};
-        m_context.renderer->updateView(m_transparentView, transparentViewDesc);
+        m_context.renderer->setViewCamera(m_gbufferView, camera);
+        m_context.renderer->setViewCamera(m_transparentView, camera);
 
         RenderSystem::submitScene(registry, m_gbufferView, m_transparentView, *m_context.frameArena,
                                   transform.position);
@@ -268,15 +254,15 @@ namespace triple::game
         const uint32_t kQuadIndices[] = {0, 1, 2, 0, 2, 3};
 
         gfx::VertexAttributeDesc quadPos;
-        quadPos.semantic = "aPosition";
-        quadPos.type = gfx::VertexAttribType::Vec2;
-        quadPos.location = 0;
+        quadPos.semantic = gfx::contract::screen::kPosition.name;
+        quadPos.type = gfx::contract::screen::kPosition.type;
+        quadPos.location = gfx::contract::screen::kPosition.location;
         quadPos.offset = 0;
 
         gfx::VertexAttributeDesc quadUV;
-        quadUV.semantic = "aUV";
-        quadUV.type = gfx::VertexAttribType::Vec2;
-        quadUV.location = 1;
+        quadUV.semantic = gfx::contract::screen::kUV.name;
+        quadUV.type = gfx::contract::screen::kUV.type;
+        quadUV.location = gfx::contract::screen::kUV.location;
         quadUV.offset = sizeof(float) * 2;
 
         gfx::VertexLayout quadLayout;
@@ -343,7 +329,7 @@ namespace triple::game
         gfx::ViewDesc gbufferViewDesc{};
         gbufferViewDesc.target = m_gbufferTarget;
         gbufferViewDesc.viewport = {0, 0, kWidth, kHeight};
-        gbufferViewDesc.clearColor = {0.2f, 0.2f, 0.2f, 1.0f};
+        gbufferViewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
         gbufferViewDesc.clearDepth = true;
         gbufferViewDesc.activeColorAttachments = {0, 1, 2};
         gbufferViewDesc.clearColorAttachments = {0, 1, 2};
@@ -352,7 +338,7 @@ namespace triple::game
         gfx::ViewDesc lightingViewDesc{};
         lightingViewDesc.target = m_gbufferTarget;
         lightingViewDesc.viewport = {0, 0, kWidth, kHeight};
-        lightingViewDesc.clearColor = {0.2f, 0.2f, 0.2f, 1.0f};
+        lightingViewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
         lightingViewDesc.clearDepth = false;
         lightingViewDesc.activeColorAttachments = {3};
         lightingViewDesc.clearColorAttachments = {3};
@@ -361,7 +347,7 @@ namespace triple::game
         gfx::ViewDesc transparentViewDesc{};
         transparentViewDesc.target = m_gbufferTarget;
         transparentViewDesc.viewport = {0, 0, kWidth, kHeight};
-        transparentViewDesc.clearColor = {0.2f, 0.2f, 0.2f, 1.0f};
+        transparentViewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
         transparentViewDesc.clearDepth = false;
         transparentViewDesc.activeColorAttachments = {3};
         transparentViewDesc.clearColorAttachments = {};
@@ -370,7 +356,7 @@ namespace triple::game
         gfx::ViewDesc postProcessViewDesc{};
         postProcessViewDesc.target = m_context.renderer->getBackBufferTarget();
         postProcessViewDesc.viewport = {0, 0, kWidth, kHeight};
-        postProcessViewDesc.clearColor = {0.2f, 0.2f, 0.2f, 1.0f};
+        postProcessViewDesc.clearColor = {0.1f, 0.1f, 0.1f, 1.0f};
         postProcessViewDesc.clearDepth = true;
         postProcessViewDesc.activeColorAttachments = {0};
         postProcessViewDesc.clearColorAttachments = {0};

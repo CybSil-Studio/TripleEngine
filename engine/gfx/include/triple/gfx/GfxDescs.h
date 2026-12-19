@@ -24,18 +24,18 @@ namespace triple::gfx
     {
         std::string name;
         UniformType type = UniformType::Float;
-        uint32_t offset = 0; // byte offset inside the packed uniform block
+        uint32_t offset = 0; ///< byte offset inside the packed uniform block
     };
 
     struct TextureSlotDesc
     {
         std::string name;
-        uint32_t slot = 0; // binding index, matches DrawCommand::textures[slot]
+        uint32_t slot = 0; ///< binding index, matches DrawCommand::textures[slot]
     };
 
     struct VertexAttributeDesc
     {
-        std::string semantic; // "POSITION", "NORMAL", "TEXCOORD0"...
+        std::string semantic;
         VertexAttribType type = VertexAttribType::Float;
         uint32_t location = 0;
         uint32_t offset = 0;
@@ -44,7 +44,7 @@ namespace triple::gfx
     struct VertexLayout
     {
         std::vector<VertexAttributeDesc> attributes;
-        uint32_t stride = 0; // total size of one vertex in bytes
+        uint32_t stride = 0; ///< total size of one vertex in bytes
     };
 
     struct GeometryDesc
@@ -64,15 +64,15 @@ namespace triple::gfx
         std::string fragmentSource;
 
         std::vector<UniformParamDesc> uniforms;
-        uint32_t uniformBlockSize = 0; // total size of the packed material blob
+        uint32_t uniformBlockSize = 0; ///< total size of the packed material blob
 
         std::vector<TextureSlotDesc> textureSlots;
     };
 
     enum class RenderTargetType : uint8_t
     {
-        BackBuffer, // swapchain, owned by the renderer
-        Texture,    // offscreen, for shadow maps / post-process later
+        BackBuffer, ///< swapchain, owned by the renderer
+        Texture,    ///< offscreen, for shadow maps / post-process later
     };
 
     struct RenderTargetDesc
